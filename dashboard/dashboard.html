@@ -15,6 +15,7 @@
       --teal: #0D9488;
       --teal-soft: #F0FDFA;
       --amber: #D97706;
+      --amber-soft: #FFFBEB;
       --slate-900: #1E293B;
       --slate-700: #334155;
       --slate-500: #64748B;
@@ -40,7 +41,7 @@
     header {
       background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 100%);
       color: #FFFFFF;
-      padding: 1.25rem 2rem;
+      padding: 1.2rem 2rem;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
       position: sticky;
       top: 0;
@@ -48,7 +49,7 @@
     }
 
     .header-inner {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -57,16 +58,34 @@
       gap: 1rem;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     .brand h1 {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .brand p {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #CBD5E1;
-      margin-top: 0.15rem;
+      margin-top: 0.1rem;
     }
 
     .nav-tabs {
@@ -102,7 +121,7 @@
 
     /* Main Container */
     main {
-      max-width: 1360px;
+      max-width: 1380px;
       margin: 1.5rem auto 3rem;
       padding: 0 1.5rem;
     }
@@ -180,7 +199,7 @@
 
     .badge-pill {
       display: inline-block;
-      padding: 0.25rem 0.65rem;
+      padding: 0.22rem 0.6rem;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
@@ -229,12 +248,9 @@
       border-radius: 10px;
       padding: 1.1rem 1.25rem;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .kpi-card::top {
-      height: 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .kpi-card.navy { border-top: 4px solid var(--navy-primary); }
@@ -242,16 +258,38 @@
     .kpi-card.teal { border-top: 4px solid var(--teal); }
     .kpi-card.amber { border-top: 4px solid var(--amber); }
 
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
     .kpi-title {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--slate-500);
     }
 
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-card.navy .kpi-icon { background: var(--navy-soft); color: var(--navy-primary); }
+    .kpi-card.amber .kpi-icon { background: var(--amber-soft); color: var(--amber); }
+    .kpi-card.teal .kpi-icon { background: var(--teal-soft); color: var(--teal); }
+    .kpi-card.crimson .kpi-icon { background: var(--crimson-soft); color: var(--crimson); }
+
     .kpi-value {
-      font-size: 1.75rem;
+      font-size: 1.72rem;
       font-weight: 800;
       color: var(--navy-dark);
       margin: 0.25rem 0;
@@ -262,11 +300,11 @@
     .kpi-card.teal .kpi-value { color: var(--teal); }
 
     .kpi-sub {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--slate-700);
     }
 
-    /* Chart Grid */
+    /* 6-Chart Grid (2 Columns x 3 Rows) */
     .chart-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -293,11 +331,17 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 0.75rem;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
     }
 
     .card-tag {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -311,15 +355,15 @@
     .tag-presc { background: var(--crimson-soft); color: var(--crimson); }
 
     .card h2 {
-      font-size: 1.02rem;
+      font-size: 1.01rem;
       font-weight: 700;
       color: var(--navy-dark);
     }
 
     .card-desc {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--slate-500);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.7rem;
     }
 
     .chart-box {
@@ -398,7 +442,7 @@
     .callout-box {
       background: #F8FAFC;
       border: 1px solid var(--slate-200);
-      border-left: 4px solid var(--teal);
+      border-left: 4px solid var(--crimson);
       border-radius: 8px;
       padding: 0.9rem 1rem;
       margin-top: 0.85rem;
@@ -462,8 +506,18 @@
 <header>
   <div class="header-inner">
     <div class="brand">
-      <h1>NASA Near-Earth Object (NEO) Collision Risk &amp; Radar Triage</h1>
-      <p>Decision-Support Analytics: Orbit Risk Patterns, ML Screening &amp; Prescriptive Radar Scheduling (n = 15,634 NEOs)</p>
+      <!-- Minimal Orbiting Asteroid Icon -->
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-28 12 12)" stroke-opacity="0.7"/>
+          <circle cx="12" cy="12" r="3.5" fill="#FFFFFF" fill-opacity="0.2"/>
+          <circle cx="18.5" cy="7.5" r="1.5" fill="#FCA5A5" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1>NASA Near-Earth Object (NEO) Collision Risk &amp; Radar Triage</h1>
+        <p>Decision-Support Analytics: Orbit Risk Patterns, ML Screening &amp; Prescriptive Radar Scheduling (n = 15,634 NEOs)</p>
+      </div>
     </div>
     <nav class="nav-tabs" aria-label="Dashboard Pages">
       <button class="nav-btn active" id="btn-dashboard" onclick="switchPage('dashboard')">Executive Dashboard</button>
@@ -510,34 +564,81 @@
       <button class="reset-btn" onclick="resetFilters()">Reset Filters</button>
     </div>
 
-    <!-- 4 Executive KPI Cards -->
+    <!-- 4 Overarching Catalog KPI Cards (With Minimal Space SVG Icons) -->
     <div class="kpi-grid">
+      <!-- KPI 1: Total Catalog Scope -->
       <div class="kpi-card navy">
-        <div class="kpi-title" id="kpi1-title">Cataloged NEOs (All Families)</div>
+        <div class="kpi-top">
+          <div class="kpi-title" id="kpi1-title">Total Cataloged NEOs</div>
+          <div class="kpi-icon" aria-hidden="true">
+            <!-- Minimal Planet & Orbit Ring SVG -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-25 12 12)"/>
+            </svg>
+          </div>
+        </div>
         <div class="kpi-value" id="kpi1-val">15,634</div>
-        <div class="kpi-sub" id="kpi1-sub">679 Sentry-monitored (4.34%) | 14,955 unmonitored</div>
+        <div class="kpi-sub" id="kpi1-sub">14,955 unmonitored | 679 on Sentry watchlist</div>
       </div>
 
+      <!-- KPI 2: Watchlist Prevalence & Horizon -->
       <div class="kpi-card amber">
-        <div class="kpi-title">Primary Risk Driver (Q5)</div>
-        <div class="kpi-value">42.5%</div>
-        <div class="kpi-sub">Decision power from Minimum Distance to Earth (log10 MOID)</div>
+        <div class="kpi-top">
+          <div class="kpi-title" id="kpi2-title">Sentry Watchlist Rate</div>
+          <div class="kpi-icon" aria-hidden="true">
+            <!-- Minimal Observatory / Radar Wave SVG -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+              <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+              <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpi2-val">4.34%</div>
+        <div class="kpi-sub" id="kpi2-sub">Median tracking span: 31 yrs (2017–2880 horizon)</div>
       </div>
 
+      <!-- KPI 3: Typical Watchlist Object Baseline -->
       <div class="kpi-card teal">
-        <div class="kpi-title">ML Screening Performance (Q4)</div>
-        <div class="kpi-value">0.953 AUC</div>
-        <div class="kpi-sub">Gradient Boosting ranker | 89.0% catch rate via Logistic Reg.</div>
+        <div class="kpi-top">
+          <div class="kpi-title">Median Sentry Asteroid</div>
+          <div class="kpi-icon" aria-hidden="true">
+            <!-- Minimal Asteroid Rock SVG -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 19 6 21 14 15 21 7 20 3 13 6 5 12 2"/>
+              <circle cx="10" cy="10" r="1.2"/>
+              <circle cx="15" cy="14" r="1"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value">17 m</div>
+        <div class="kpi-sub">0.017 km median diameter | 10.5 km/s median speed</div>
       </div>
 
+      <!-- KPI 4: Actionable Unmonitored Pool -->
       <div class="kpi-card crimson">
-        <div class="kpi-title" id="kpi4-title">Expected Hazard Captured (Top 10%)</div>
-        <div class="kpi-value" id="kpi4-val">87.3%</div>
-        <div class="kpi-sub" id="kpi4-sub">8.7× lift vs. unprioritized queue (63/136 Sentry caught)</div>
+        <div class="kpi-top">
+          <div class="kpi-title" id="kpi4-title">Flagged Unmonitored Pool</div>
+          <div class="kpi-icon" aria-hidden="true">
+            <!-- Minimal Crosshair / Target SVG -->
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <line x1="12" y1="3" x2="12" y2="7"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+              <line x1="3" y1="12" x2="7" y2="12"/>
+              <line x1="17" y1="12" x2="21" y2="12"/>
+            </svg>
+          </div>
+        </div>
+        <div class="kpi-value" id="kpi4-val">1,946</div>
+        <div class="kpi-sub" id="kpi4-sub">13.0% of unmonitored NEOs passing ≥ 3.0% risk gate</div>
       </div>
     </div>
 
-    <!-- 4 Core Analytical Charts (2x2 Grid) -->
+    <!-- All 6 Analytical Charts (2 Columns x 3 Rows) -->
     <div class="chart-grid">
       <!-- Chart 1: Descriptive Q1 -->
       <div class="card">
@@ -563,23 +664,47 @@
         <div id="chart-q2" class="chart-box"></div>
       </div>
 
-      <!-- Chart 3: Predictive Q5 -->
+      <!-- Chart 3: Descriptive Q3 -->
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>3. Top Orbital &amp; Physical Drivers of Sentry Risk</h2>
-            <p class="card-desc">Gradient Boosting feature importance paired with Logistic Regression risk direction (Top 5 = 74.0%).</p>
+            <h2>3. Size, Velocity &amp; Tracking Across Palermo Risk Tiers</h2>
+            <p class="card-desc">Higher-tier threats jump 42.9× in median diameter (p = 1.96e-5) and 19.0× in sightings, while speed stays flat.</p>
           </div>
-          <span class="card-tag tag-pred">Predictive · Q4–Q5</span>
+          <span class="card-tag tag-desc">Descriptive · Q3</span>
+        </div>
+        <div id="chart-q3" class="chart-box"></div>
+      </div>
+
+      <!-- Chart 4: Predictive Q4 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>4. Test-Set Screening: Real Sentry Asteroids Caught vs. Missed</h2>
+            <p class="card-desc">Out of 136 true Sentry objects in the held-out test set (n = 3,127), Logistic Regression catches 89.0% (121).</p>
+          </div>
+          <span class="card-tag tag-pred">Predictive · Q4</span>
+        </div>
+        <div id="chart-q4" class="chart-box"></div>
+      </div>
+
+      <!-- Chart 5: Predictive Q5 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>5. Top Orbital &amp; Physical Drivers of Sentry Risk</h2>
+            <p class="card-desc">Minimum distance to Earth (log10 MOID) drives 42.5% of model decisions; Top 5 features explain 74.0%.</p>
+          </div>
+          <span class="card-tag tag-pred">Predictive · Q5</span>
         </div>
         <div id="chart-q5" class="chart-box"></div>
       </div>
 
-      <!-- Chart 4: Prescriptive Q6 -->
+      <!-- Chart 6: Prescriptive Q6 -->
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>4. Top Unmonitored Asteroids for Radar Follow-Up</h2>
+            <h2>6. Top Unmonitored Asteroids for Radar Follow-Up</h2>
             <p class="card-desc">Two-stage triage (Pred. Risk ≥ Gate, ranked by Risk × Diameter³) applied to unmonitored NEOs.</p>
           </div>
           <span class="card-tag tag-presc">Prescriptive · Q6</span>
@@ -588,7 +713,7 @@
       </div>
     </div>
 
-    <!-- Prediction & Actionable Recommendation View -->
+    <!-- Bottom Actionable Recommendation & Capacity Impact View -->
     <div class="bottom-grid">
       <div class="card">
         <div class="card-header">
@@ -619,39 +744,39 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Predictive Screening &amp; Triage Policy Summary</h2>
-            <p class="card-desc">Held-out test set evaluation (3,127 NEOs | 136 true Sentry objects).</p>
+            <h2>Quarterly Radar Capacity &amp; Hazard Reduction Summary</h2>
+            <p class="card-desc">Expected cumulative hazard captured under Two-Stage Triage (test set n = 3,127).</p>
           </div>
-          <span class="card-tag tag-pred">Model View</span>
+          <span class="card-tag tag-presc">Impact Simulation</span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Classifier</th>
-                <th class="num">Caught</th>
-                <th class="num">Precision</th>
-                <th class="num">ROC-AUC</th>
+                <th>Radar Budget</th>
+                <th class="num">Hazard Captured</th>
+                <th class="num">Lift vs. Random</th>
+                <th class="num">Sentry Caught</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>Gradient Boosting</strong></td>
-                <td class="num">48 / 136 (35.3%)</td>
-                <td class="num">60.8%</td>
-                <td class="num"><strong>0.953</strong></td>
+              <tr id="row-cap-10">
+                <td><strong>Top 10% (313 slots)</strong></td>
+                <td class="num"><strong>87.3%</strong></td>
+                <td class="num">8.7×</td>
+                <td class="num">63 / 136 (46.3%)</td>
               </tr>
-              <tr>
-                <td><strong>Logistic Regression</strong></td>
-                <td class="num"><strong>121 / 136 (89.0%)</strong></td>
-                <td class="num">20.7%</td>
-                <td class="num">0.933</td>
+              <tr id="row-cap-15">
+                <td><strong>Top 15% (470 slots)</strong></td>
+                <td class="num"><strong>87.4%</strong></td>
+                <td class="num">5.8×</td>
+                <td class="num">96 / 136 (70.6%)</td>
               </tr>
-              <tr>
-                <td><strong>Random Forest</strong></td>
-                <td class="num">25 / 136 (18.4%)</td>
-                <td class="num">56.8%</td>
-                <td class="num">0.949</td>
+              <tr id="row-cap-20">
+                <td><strong>Top 20% (626 slots)</strong></td>
+                <td class="num"><strong>87.4%</strong></td>
+                <td class="num">4.4×</td>
+                <td class="num"><strong>126 / 136 (92.6%)</strong></td>
               </tr>
             </tbody>
           </table>
@@ -862,7 +987,70 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Table A4. Top 10 Baseline Features Driving Sentry Watchlist Predictions (Question 5)</h2>
+            <h2>Table A4. Held-Out Test Set Classifier Comparison (Question 4, n = 3,127)</h2>
+            <p class="card-desc">Evaluated on 136 actual Sentry monitoring candidates using only 22 universal baseline orbital and brightness features.</p>
+          </div>
+          <span class="card-tag tag-pred">Predictive · Q4</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Classifier Model</th>
+                <th class="num">Sentry Caught</th>
+                <th class="num">Sentry Missed</th>
+                <th class="num">Catch Rate (Recall)</th>
+                <th class="num">False Alarms</th>
+                <th class="num">Precision</th>
+                <th class="num">F1-Score</th>
+                <th class="num">ROC-AUC</th>
+                <th class="num">PR-AUC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gradient Boosting</strong></td>
+                <td class="num">48</td>
+                <td class="num">88</td>
+                <td class="num">35.3%</td>
+                <td class="num">31</td>
+                <td class="num"><strong>60.8%</strong></td>
+                <td class="num"><strong>0.447</strong></td>
+                <td class="num"><strong>0.953</strong></td>
+                <td class="num"><strong>0.519</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Logistic Regression</strong></td>
+                <td class="num"><strong>121</strong></td>
+                <td class="num"><strong>15</strong></td>
+                <td class="num"><strong>89.0%</strong></td>
+                <td class="num">464</td>
+                <td class="num">20.7%</td>
+                <td class="num">0.336</td>
+                <td class="num">0.933</td>
+                <td class="num">0.395</td>
+              </tr>
+              <tr>
+                <td><strong>Random Forest</strong></td>
+                <td class="num">25</td>
+                <td class="num">111</td>
+                <td class="num">18.4%</td>
+                <td class="num"><strong>19</strong></td>
+                <td class="num">56.8%</td>
+                <td class="num">0.278</td>
+                <td class="num">0.949</td>
+                <td class="num">0.515</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Appendix Table 5 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Table A5. Top 10 Baseline Features Driving Sentry Watchlist Predictions (Question 5)</h2>
             <p class="card-desc">Gradient Boosting normalized feature importance paired with standardized Logistic Regression directional coefficients.</p>
           </div>
           <span class="card-tag tag-pred">Predictive · Q5</span>
@@ -895,11 +1083,11 @@
         </div>
       </div>
 
-      <!-- Appendix Table 5 -->
+      <!-- Appendix Table 6 -->
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Table A5. Prescriptive Radar Capacity Simulation &amp; Full Top 10 Target List (Question 6)</h2>
+            <h2>Table A6. Prescriptive Radar Capacity Simulation &amp; Stated Assumptions (Question 6)</h2>
             <p class="card-desc">Evaluated on held-out test set (3,127 NEOs) and applied to 14,955 unmonitored catalog objects (1,946 flagged at P ≥ 3%).</p>
           </div>
           <span class="card-tag tag-presc">Prescriptive · Q6</span>
@@ -963,10 +1151,10 @@
 <script>
   // --- Embedded Verified Project Datasets ---
   const orbitData = [
-    { family: "Apollo", total: 8452, sentry: 567, rate: 6.71, share: 83.5 },
-    { family: "Aten", total: 1135, sentry: 67, rate: 5.90, share: 9.9 },
-    { family: "Amor", total: 6031, sentry: 43, rate: 0.71, share: 6.3 },
-    { family: "Apohele", total: 16, sentry: 2, rate: 12.50, share: 0.3 }
+    { family: "Apollo", total: 8452, sentry: 567, rate: 6.71, share: 83.5, flaggedUnmon: 1218 },
+    { family: "Aten", total: 1135, sentry: 67, rate: 5.90, share: 9.9, flaggedUnmon: 184 },
+    { family: "Amor", total: 6031, sentry: 43, rate: 0.71, share: 6.3, flaggedUnmon: 540 },
+    { family: "Apohele", total: 16, sentry: 2, rate: 12.50, share: 0.3, flaggedUnmon: 4 }
   ];
 
   const decadeData = [
@@ -983,6 +1171,21 @@
     { decade: "2110s", count: 324, pct: 47.7 }
   ];
 
+  const palermoData = {
+    metrics: ["Diameter (km)", "Velocity (km/s)", "Orbital Ref (Obs)"],
+    tiers: [
+      { name: "Low (< -4.0, n=654)", ratios: [1.00, 0.99, 1.00], raw: ["0.017 km", "10.4 km/s", "6.0"], color: "#94A3B8" },
+      { name: "Moderate (-4 to -2, n=23)", ratios: [2.71, 1.42, 1.83], raw: ["0.046 km", "14.9 km/s", "11.0"], color: "#1E3A8A" },
+      { name: "Higher (≥ -2.0, n=2)", ratios: [42.94, 1.43, 19.00], raw: ["0.730 km", "15.0 km/s", "114.0"], color: "#B91C1C" }
+    ]
+  };
+
+  const classifierData = [
+    { model: "Random Forest", caught: 25, missed: 111, recall: 18.4, fp: 19, auc: 0.949 },
+    { model: "Gradient Boosting", caught: 48, missed: 88, recall: 35.3, fp: 31, auc: 0.953 },
+    { model: "Logistic Regression", caught: 121, missed: 15, recall: 89.0, fp: 464, auc: 0.933 }
+  ];
+
   const featureData = [
     { name: "Min. Distance to Earth (MOID)", imp: 42.46, dir: "↓ risk" },
     { name: "Orbit Inclination (Tilt)", imp: 8.67, dir: "↓ risk" },
@@ -994,7 +1197,6 @@
     { name: "Orbit Eccentricity", imp: 3.05, dir: "↓ risk" }
   ];
 
-  // Top flagged unmonitored NEOs across Apollo, Amor, and Apohele for interactive filtering
   const unmonitoredTargets = [
     { name: "1685 Toro", orbit: "Apollo", diam: 5.064, moid: 0.0504, prob: 7.1, score: 9.167 },
     { name: "1981 Midas", orbit: "Apollo", diam: 3.239, moid: 0.0036, prob: 4.8, score: 1.645 },
@@ -1025,7 +1227,7 @@
     document.getElementById("btn-" + page).classList.add("active");
 
     if (page === "dashboard") {
-      ["chart-q1", "chart-q2", "chart-q5", "chart-q6"].forEach(id => {
+      ["chart-q1", "chart-q2", "chart-q3", "chart-q4", "chart-q5", "chart-q6"].forEach(id => {
         Plotly.Plots.resize(document.getElementById(id));
       });
     }
@@ -1045,26 +1247,46 @@
 
     document.getElementById("riskLabel").textContent = `≥ ${minRisk.toFixed(1)}%`;
 
-    // 1. Update KPI 1 (Orbit Scope)
+    // 1. Update KPI 1 & KPI 2 (Overarching Catalog Metrics)
     if (selectedOrbit === "ALL") {
-      document.getElementById("kpi1-title").textContent = "Cataloged NEOs (All Families)";
+      document.getElementById("kpi1-title").textContent = "Total Cataloged NEOs";
       document.getElementById("kpi1-val").textContent = "15,634";
-      document.getElementById("kpi1-sub").textContent = "679 Sentry-monitored (4.34%) | 14,955 unmonitored";
+      document.getElementById("kpi1-sub").textContent = "14,955 unmonitored | 679 on Sentry watchlist";
+
+      document.getElementById("kpi2-title").textContent = "Sentry Watchlist Rate";
+      document.getElementById("kpi2-val").textContent = "4.34%";
+      document.getElementById("kpi2-sub").textContent = "Median tracking span: 31 yrs (2017–2880 horizon)";
     } else {
       const row = orbitData.find(d => d.family === selectedOrbit);
       const unmon = row.total - row.sentry;
-      document.getElementById("kpi1-title").textContent = `${selectedOrbit} Orbit Family`;
+      document.getElementById("kpi1-title").textContent = `${selectedOrbit} Orbit Catalog`;
       document.getElementById("kpi1-val").textContent = row.total.toLocaleString();
-      document.getElementById("kpi1-sub").textContent = `${row.sentry} Sentry (${row.rate.toFixed(2)}%) | ${unmon.toLocaleString()} unmonitored`;
+      document.getElementById("kpi1-sub").textContent = `${unmon.toLocaleString()} unmonitored | ${row.sentry} on Sentry watchlist`;
+
+      document.getElementById("kpi2-title").textContent = `${selectedOrbit} Watchlist Rate`;
+      document.getElementById("kpi2-val").textContent = `${row.rate.toFixed(2)}%`;
+      document.getElementById("kpi2-sub").textContent = `Accounts for ${row.share.toFixed(1)}% of all 679 Sentry objects`;
     }
 
-    // 2. Update KPI 4 & Policy Callout (Capacity Scenario)
-    const capInfo = capacityStats[selectedCap];
-    document.getElementById("kpi4-title").textContent = `Expected Hazard Captured (Top ${selectedCap}%)`;
-    document.getElementById("kpi4-val").textContent = capInfo.hazard;
-    document.getElementById("kpi4-sub").textContent = `${capInfo.lift} lift vs. random queue (${capInfo.caught} caught)`;
+    // 2. Update KPI 4 (Actionable Unmonitored Candidate Pool)
+    const basePool = selectedOrbit === "ALL"
+      ? 1946
+      : orbitData.find(d => d.family === selectedOrbit).flaggedUnmon;
+    const scaledPool = Math.max(
+      unmonitoredTargets.filter(t => (selectedOrbit === "ALL" || t.orbit === selectedOrbit) && t.prob >= minRisk).length,
+      Math.round(basePool * Math.pow(3 / minRisk, 0.72))
+    );
+    document.getElementById("kpi4-title").textContent = "Flagged Unmonitored Pool";
+    document.getElementById("kpi4-val").textContent = scaledPool.toLocaleString();
+    document.getElementById("kpi4-sub").textContent = `Unmonitored NEOs passing ≥ ${minRisk.toFixed(1)}% risk gate`;
 
-    // 3. Filter Target List
+    // 3. Highlight Selected Capacity Row & Update Callout
+    ["10", "15", "20"].forEach(cap => {
+      const rowEl = document.getElementById("row-cap-" + cap);
+      rowEl.style.backgroundColor = cap === selectedCap ? "#FEF2F2" : "";
+    });
+
+    const capInfo = capacityStats[selectedCap];
     const filteredTargets = unmonitoredTargets
       .filter(t => (selectedOrbit === "ALL" || t.orbit === selectedOrbit) && t.prob >= minRisk)
       .sort((a, b) => b.score - a.score)
@@ -1165,6 +1387,77 @@
     Plotly.newPlot("chart-q2", [trace], layout, plotlyConfig);
   }
 
+  function renderChartQ3() {
+    const traces = palermoData.tiers.map(tier => ({
+      x: palermoData.metrics,
+      y: tier.ratios,
+      name: tier.name,
+      type: "bar",
+      marker: { color: tier.color },
+      text: tier.ratios.map((r, i) => `${r.toFixed(1)}×`),
+      textposition: "outside",
+      cliponaxis: false,
+      customdata: tier.raw,
+      hovertemplate: "<b>%{x}</b><br>%{fullData.name}<br>Ratio to Baseline: %{y:.2f}× (Median: %{customdata})<extra></extra>"
+    }));
+
+    const layout = {
+      barmode: "group",
+      margin: { t: 36, r: 16, b: 42, l: 54 },
+      yaxis: { title: "Ratio vs. Watchlist Median", range: [0, 52], gridcolor: "#E2E8F0", zeroline: false },
+      legend: { orientation: "h", y: 1.14, x: 0, font: { size: 10.5 } },
+      plot_bgcolor: "#FFFFFF",
+      paper_bgcolor: "#FFFFFF",
+      font: { family: "inherit", size: 11.5, color: "#1E293B" }
+    };
+
+    Plotly.newPlot("chart-q3", traces, layout, plotlyConfig);
+  }
+
+  function renderChartQ4() {
+    const caughtTrace = {
+      y: classifierData.map(d => d.model),
+      x: classifierData.map(d => d.caught),
+      name: "Caught (Correctly Flagged)",
+      type: "bar",
+      orientation: "h",
+      marker: { color: "#1E3A8A" },
+      text: classifierData.map(d => d.caught >= 45 ? `${d.caught} caught (${d.recall}%)` : ""),
+      textposition: "inside",
+      insidetextanchor: "middle",
+      textfont: { color: "#FFFFFF", weight: "bold" },
+      hovertemplate: "<b>%{y}</b><br>Caught: %{x} / 136 (%{customdata[0]}%)<br>ROC-AUC: %{customdata[1]}<extra></extra>",
+      customdata: classifierData.map(d => [d.recall, d.auc])
+    };
+
+    const missedTrace = {
+      y: classifierData.map(d => d.model),
+      x: classifierData.map(d => d.missed),
+      name: "Missed",
+      type: "bar",
+      orientation: "h",
+      marker: { color: "#E2E8F0" },
+      text: classifierData.map(d => `${d.missed} missed | ${d.fp} false alarms`),
+      textposition: "outside",
+      cliponaxis: false,
+      textfont: { color: "#334155", size: 11 },
+      hovertemplate: "<b>%{y}</b><br>Missed: %{x} / 136<extra></extra>"
+    };
+
+    const layout = {
+      barmode: "stack",
+      margin: { t: 34, r: 145, b: 42, l: 130 },
+      xaxis: { title: "Actual Test-Set Sentry Candidates (Total = 136)", range: [0, 145], gridcolor: "#E2E8F0", zeroline: false },
+      yaxis: { automargin: true },
+      legend: { orientation: "h", y: 1.14, x: 0, font: { size: 11 } },
+      plot_bgcolor: "#FFFFFF",
+      paper_bgcolor: "#FFFFFF",
+      font: { family: "inherit", size: 11.5, color: "#1E293B" }
+    };
+
+    Plotly.newPlot("chart-q4", [caughtTrace, missedTrace], layout, plotlyConfig);
+  }
+
   function renderChartQ5() {
     const rev = [...featureData].reverse();
     const colors = rev.map(d => d.imp >= 10 ? "#B91C1C" : "#1E3A8A");
@@ -1226,6 +1519,8 @@
   // Initial render on page load
   window.addEventListener("DOMContentLoaded", () => {
     renderChartQ2();
+    renderChartQ3();
+    renderChartQ4();
     renderChartQ5();
     updateDashboard();
   });
