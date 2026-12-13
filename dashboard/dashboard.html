@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NASA NEO Planetary Defense &amp; Radar Triage Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --navy-dark: #0F172A;
+      --navy-primary: #1E3A8A;
+      --navy-soft: #EFF6FF;
+      --crimson: #B91C1C;
+      --crimson-soft: #FEF2F2;
+      --teal: #0D9488;
+      --teal-soft: #F0FDFA;
+      --amber: #D97706;
+      --slate-900: #1E293B;
+      --slate-700: #334155;
+      --slate-500: #64748B;
+      --slate-200: #E2E8F0;
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--slate-900);
+      line-height: 1.5;
+    }
+
+    /* Top Header & Page Navigation */
+    header {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 100%);
+      color: #FFFFFF;
+      padding: 1.25rem 2rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: #CBD5E1;
+      margin-top: 0.15rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.3rem;
+      border-radius: 8px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #E2E8F0;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.active {
+      background: #FFFFFF;
+      color: var(--navy-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1360px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.5rem;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    /* Interactive Filter Bar */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--navy-primary);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .control-item label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+    }
+
+    select, input[type="range"] {
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--slate-900);
+    }
+
+    select {
+      padding: 0.42rem 0.75rem;
+      border: 1px solid var(--slate-200);
+      border-radius: 6px;
+      background-color: #F8FAFC;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: 2px solid var(--navy-primary);
+      border-color: var(--navy-primary);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--navy-soft);
+      color: var(--navy-primary);
+    }
+
+    .reset-btn {
+      background: #F1F5F9;
+      border: 1px solid var(--slate-200);
+      color: var(--slate-700);
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #E2E8F0;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::top {
+      height: 3px;
+    }
+
+    .kpi-card.navy { border-top: 4px solid var(--navy-primary); }
+    .kpi-card.crimson { border-top: 4px solid var(--crimson); }
+    .kpi-card.teal { border-top: 4px solid var(--teal); }
+    .kpi-card.amber { border-top: 4px solid var(--amber); }
+
+    .kpi-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      margin: 0.25rem 0;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-card.crimson .kpi-value { color: var(--crimson); }
+    .kpi-card.teal .kpi-value { color: var(--teal); }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--slate-700);
+    }
+
+    /* Chart Grid */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .tag-desc { background: var(--navy-soft); color: var(--navy-primary); }
+    .tag-pred { background: var(--teal-soft); color: var(--teal); }
+    .tag-presc { background: var(--crimson-soft); color: var(--crimson); }
+
+    .card h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--slate-500);
+      margin-bottom: 0.75rem;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 330px;
+    }
+
+    /* Bottom Recommendation & Prediction Split */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1024px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background-color: #F1F5F9;
+      color: var(--slate-700);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 2px solid var(--slate-200);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.58rem 0.75rem;
+      border-bottom: 1px solid var(--slate-200);
+      color: var(--slate-900);
+    }
+
+    tr:hover td {
+      background-color: #F8FAFC;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--navy-soft);
+      color: var(--navy-primary);
+    }
+
+    .rank-badge.top3 {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    .callout-box {
+      background: #F8FAFC;
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      margin-top: 0.85rem;
+      font-size: 0.84rem;
+      color: var(--slate-700);
+    }
+
+    .callout-box strong {
+      color: var(--navy-dark);
+    }
+
+    /* Appendix Styling */
+    .appendix-intro {
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .appendix-intro h2 {
+      font-size: 1.15rem;
+      color: var(--navy-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    .appendix-intro p {
+      font-size: 0.88rem;
+      color: var(--slate-700);
+    }
+
+    .appendix-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .assumptions-list {
+      margin-left: 1.25rem;
+      margin-top: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--slate-700);
+    }
+
+    .assumptions-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--slate-500);
+      padding: 1.5rem 1rem;
+      border-top: 1px solid var(--slate-200);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>NASA Near-Earth Object (NEO) Collision Risk &amp; Radar Triage</h1>
+      <p>Decision-Support Analytics: Orbit Risk Patterns, ML Screening &amp; Prescriptive Radar Scheduling (n = 15,634 NEOs)</p>
+    </div>
+    <nav class="nav-tabs" aria-label="Dashboard Pages">
+      <button class="nav-btn active" id="btn-dashboard" onclick="switchPage('dashboard')">Executive Dashboard</button>
+      <button class="nav-btn" id="btn-appendix" onclick="switchPage('appendix')">Appendix &amp; Supporting Tables</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== PAGE 1: EXECUTIVE DASHBOARD ==================== -->
+  <section id="page-dashboard" class="page-section active">
+
+    <!-- Interactive Filter Bar -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <div class="control-item">
+          <label for="orbitFilter">Orbit Classification Filter</label>
+          <select id="orbitFilter" onchange="updateDashboard()">
+            <option value="ALL">All Orbit Families (15,634 NEOs)</option>
+            <option value="Apollo">Apollo — Earth-Crossing, Wide Orbit (8,452)</option>
+            <option value="Amor">Amor — Earth-Approaching, Exterior (6,031)</option>
+            <option value="Aten">Aten — Earth-Crossing, Tight Orbit (1,135)</option>
+            <option value="Apohele">Apohele / Atira — Interior Orbit (16)</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="capacityFilter">Quarterly Radar Slot Capacity</label>
+          <select id="capacityFilter" onchange="updateDashboard()">
+            <option value="10">Top 10% Capacity (313 Test Slots)</option>
+            <option value="15">Top 15% Capacity (470 Test Slots)</option>
+            <option value="20">Top 20% Capacity (626 Test Slots)</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="riskSlider">Min. Predicted Risk Gate: <span id="riskLabel" class="badge-pill">≥ 3.0%</span></label>
+          <div class="slider-row">
+            <input type="range" id="riskSlider" min="3" max="15" step="1" value="3" oninput="updateDashboard()" />
+          </div>
+        </div>
+      </div>
+
+      <button class="reset-btn" onclick="resetFilters()">Reset Filters</button>
+    </div>
+
+    <!-- 4 Executive KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card navy">
+        <div class="kpi-title" id="kpi1-title">Cataloged NEOs (All Families)</div>
+        <div class="kpi-value" id="kpi1-val">15,634</div>
+        <div class="kpi-sub" id="kpi1-sub">679 Sentry-monitored (4.34%) | 14,955 unmonitored</div>
+      </div>
+
+      <div class="kpi-card amber">
+        <div class="kpi-title">Primary Risk Driver (Q5)</div>
+        <div class="kpi-value">42.5%</div>
+        <div class="kpi-sub">Decision power from Minimum Distance to Earth (log10 MOID)</div>
+      </div>
+
+      <div class="kpi-card teal">
+        <div class="kpi-title">ML Screening Performance (Q4)</div>
+        <div class="kpi-value">0.953 AUC</div>
+        <div class="kpi-sub">Gradient Boosting ranker | 89.0% catch rate via Logistic Reg.</div>
+      </div>
+
+      <div class="kpi-card crimson">
+        <div class="kpi-title" id="kpi4-title">Expected Hazard Captured (Top 10%)</div>
+        <div class="kpi-value" id="kpi4-val">87.3%</div>
+        <div class="kpi-sub" id="kpi4-sub">8.7× lift vs. unprioritized queue (63/136 Sentry caught)</div>
+      </div>
+    </div>
+
+    <!-- 4 Core Analytical Charts (2x2 Grid) -->
+    <div class="chart-grid">
+      <!-- Chart 1: Descriptive Q1 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>1. Sentry Watchlist Risk by Orbit Classification</h2>
+            <p class="card-desc">Earth-crossing Apollo &amp; Aten orbits account for 93.4% (634/679) of all Sentry objects (p = 2.66e-75).</p>
+          </div>
+          <span class="card-tag tag-desc">Descriptive · Q1</span>
+        </div>
+        <div id="chart-q1" class="chart-box"></div>
+      </div>
+
+      <!-- Chart 2: Descriptive Q2 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>2. Active Sentry Impact Windows Across Decades</h2>
+            <p class="card-desc">Overlapping multi-decade windows (median 31 yrs) accumulate to a peak of 421 objects (62%) in the 2100s.</p>
+          </div>
+          <span class="card-tag tag-desc">Descriptive · Q2</span>
+        </div>
+        <div id="chart-q2" class="chart-box"></div>
+      </div>
+
+      <!-- Chart 3: Predictive Q5 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>3. Top Orbital &amp; Physical Drivers of Sentry Risk</h2>
+            <p class="card-desc">Gradient Boosting feature importance paired with Logistic Regression risk direction (Top 5 = 74.0%).</p>
+          </div>
+          <span class="card-tag tag-pred">Predictive · Q4–Q5</span>
+        </div>
+        <div id="chart-q5" class="chart-box"></div>
+      </div>
+
+      <!-- Chart 4: Prescriptive Q6 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>4. Top Unmonitored Asteroids for Radar Follow-Up</h2>
+            <p class="card-desc">Two-stage triage (Pred. Risk ≥ Gate, ranked by Risk × Diameter³) applied to unmonitored NEOs.</p>
+          </div>
+          <span class="card-tag tag-presc">Prescriptive · Q6</span>
+        </div>
+        <div id="chart-q6" class="chart-box"></div>
+      </div>
+    </div>
+
+    <!-- Prediction & Actionable Recommendation View -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Prescriptive Action Queue: Flagged Unmonitored Targets</h2>
+            <p class="card-desc" id="target-table-desc">Showing matching candidates from the 1,946 unmonitored NEOs passing the ≥ 3.0% risk gate.</p>
+          </div>
+          <span class="card-tag tag-presc">Action Plan</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Object Name</th>
+                <th>Orbit</th>
+                <th class="num">Est. Diam (km)</th>
+                <th class="num">MOID (AU)</th>
+                <th class="num">Pred. Risk</th>
+                <th class="num">Priority Score</th>
+              </tr>
+            </thead>
+            <tbody id="targetTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Predictive Screening &amp; Triage Policy Summary</h2>
+            <p class="card-desc">Held-out test set evaluation (3,127 NEOs | 136 true Sentry objects).</p>
+          </div>
+          <span class="card-tag tag-pred">Model View</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Classifier</th>
+                <th class="num">Caught</th>
+                <th class="num">Precision</th>
+                <th class="num">ROC-AUC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gradient Boosting</strong></td>
+                <td class="num">48 / 136 (35.3%)</td>
+                <td class="num">60.8%</td>
+                <td class="num"><strong>0.953</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Logistic Regression</strong></td>
+                <td class="num"><strong>121 / 136 (89.0%)</strong></td>
+                <td class="num">20.7%</td>
+                <td class="num">0.933</td>
+              </tr>
+              <tr>
+                <td><strong>Random Forest</strong></td>
+                <td class="num">25 / 136 (18.4%)</td>
+                <td class="num">56.8%</td>
+                <td class="num">0.949</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box" id="policyCallout">
+          <strong>Recommended Policy (Top 10% Radar Budget — 313 Slots):</strong><br />
+          Filtering for <strong>Pred. Risk ≥ 3%</strong> and ranking by <strong>Risk × Diameter³</strong> captures <strong>87.3%</strong> of cumulative kinetic impact hazard (8.7× better than random scheduling), led immediately by <strong>1685 Toro</strong>, <strong>1981 Midas</strong>, and <strong>4179 Toutatis</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: APPENDIX & SUPPORTING TABLES ==================== -->
+  <section id="page-appendix" class="page-section">
+    <div class="appendix-intro">
+      <h2>Appendix: Full Supporting Statistical Tables &amp; Modeling Assumptions</h2>
+      <p>Complete numerical reference tables backing Research Questions 1–6 across the cleaned NASA NEO dataset (<code>n = 15,634</code> total catalog objects; <code>679</code> Sentry-monitored; <code>14,955</code> unmonitored; <code>80/20</code> stratified train/test split).</p>
+    </div>
+
+    <div class="appendix-stack">
+      <!-- Appendix Table 1 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Table A1. Sentry Watchlist Distribution by Orbit Classification (Question 1)</h2>
+            <p class="card-desc">Chi-Square Independence Test: χ² = 346.63, p-value = 2.66 × 10⁻⁷⁵ (statistically significant).</p>
+          </div>
+          <span class="card-tag tag-desc">Descriptive · Q1</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Orbit Classification</th>
+                <th class="num">Total NEOs</th>
+                <th class="num">Sentry Monitored</th>
+                <th class="num">Within-Class Risk Rate</th>
+                <th class="num">Share of All Sentry (n=679)</th>
+                <th>Orbital Geometry Interpretation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Apollo</strong></td>
+                <td class="num">8,452</td>
+                <td class="num">567</td>
+                <td class="num">6.71%</td>
+                <td class="num"><strong>83.5%</strong></td>
+                <td>Earth-crossing orbits wider than Earth's; primary source of watchlist candidates.</td>
+              </tr>
+              <tr>
+                <td><strong>Aten</strong></td>
+                <td class="num">1,135</td>
+                <td class="num">67</td>
+                <td class="num">5.90%</td>
+                <td class="num"><strong>9.9%</strong></td>
+                <td>Earth-crossing orbits tighter than Earth's; second major contributor.</td>
+              </tr>
+              <tr>
+                <td><strong>Amor</strong></td>
+                <td class="num">6,031</td>
+                <td class="num">43</td>
+                <td class="num">0.71%</td>
+                <td class="num">6.3%</td>
+                <td>Exterior orbits grazing Earth's path without crossing it; low watchlist rate.</td>
+              </tr>
+              <tr>
+                <td><strong>Apohele (Atira)</strong></td>
+                <td class="num">16</td>
+                <td class="num">2</td>
+                <td class="num">12.50%</td>
+                <td class="num">0.3%</td>
+                <td>Rare interior orbits strictly inside Earth's orbit; small sample size.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Appendix Table 2 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Table A2. Active Sentry Impact Windows Across Decades (Question 2, n = 679)</h2>
+            <p class="card-desc">Window Span Summary: Median 31 years (Mean 37.1 yrs, Max 98 yrs) | Single-year windows: 148 objects (21.8%).</p>
+          </div>
+          <span class="card-tag tag-desc">Descriptive · Q2</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Decade</th>
+                <th class="num">2010s</th>
+                <th class="num">2020s</th>
+                <th class="num">2030s</th>
+                <th class="num">2040s</th>
+                <th class="num">2050s</th>
+                <th class="num">2060s</th>
+                <th class="num">2070s</th>
+                <th class="num">2080s</th>
+                <th class="num">2090s</th>
+                <th class="num">2100s</th>
+                <th class="num">2110s</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Active Objects</strong></td>
+                <td class="num">51</td>
+                <td class="num">143</td>
+                <td class="num">190</td>
+                <td class="num">237</td>
+                <td class="num">286</td>
+                <td class="num">333</td>
+                <td class="num">386</td>
+                <td class="num">411</td>
+                <td class="num">420</td>
+                <td class="num"><strong>421</strong></td>
+                <td class="num">324</td>
+              </tr>
+              <tr>
+                <td><strong>Watchlist Share</strong></td>
+                <td class="num">7.5%</td>
+                <td class="num">21.1%</td>
+                <td class="num">28.0%</td>
+                <td class="num">34.9%</td>
+                <td class="num">42.1%</td>
+                <td class="num">49.0%</td>
+                <td class="num">56.8%</td>
+                <td class="num">60.5%</td>
+                <td class="num">61.9%</td>
+                <td class="num"><strong>62.0%</strong></td>
+                <td class="num">47.7%</td>
+              </tr>
+              <tr>
+                <td><strong>Newly Starting</strong></td>
+                <td class="num">51</td>
+                <td class="num"><strong>93</strong></td>
+                <td class="num">57</td>
+                <td class="num">58</td>
+                <td class="num">64</td>
+                <td class="num">65</td>
+                <td class="num">78</td>
+                <td class="num">65</td>
+                <td class="num">58</td>
+                <td class="num">57</td>
+                <td class="num">31</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Appendix Table 3 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Table A3. Physical &amp; Observational Profiles Across Palermo Scale Risk Tiers (Question 3)</h2>
+            <p class="card-desc">Kruskal-Wallis Tests: Diameter H = 21.68 (p = 1.96e-5) · Orbital Ref H = 15.64 (p = 4.02e-4) · Velocity H = 3.66 (p = 0.160, not significant).</p>
+          </div>
+          <span class="card-tag tag-desc">Descriptive · Q3</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Palermo Risk Tier</th>
+                <th class="num">Count (Share)</th>
+                <th class="num">Median Diameter (IQR)</th>
+                <th class="num">Median Velocity (IQR)</th>
+                <th class="num">Median Orbital Ref (IQR)</th>
+                <th>Key Analytical Finding</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Low (&lt; -4.0)</strong></td>
+                <td class="num">654 (96.3%)</td>
+                <td class="num">0.017 km (0.009–0.031)</td>
+                <td class="num">10.36 km/s (7.3–14.7)</td>
+                <td class="num">6.0 (4.0–10.0)</td>
+                <td>Routine small (~17 m) rocks spotted briefly during close flybys.</td>
+              </tr>
+              <tr>
+                <td><strong>Moderate (-4.0 to -2.0)</strong></td>
+                <td class="num">23 (3.4%)</td>
+                <td class="num">0.046 km (0.025–0.135)</td>
+                <td class="num">14.87 km/s (7.3–19.6)</td>
+                <td class="num">11.0 (6.5–13.0)</td>
+                <td>2.7× larger median diameter and nearly 2× more orbit updates.</td>
+              </tr>
+              <tr>
+                <td><strong>Higher (≥ -2.0)</strong></td>
+                <td class="num">2 (0.3%)</td>
+                <td class="num"><strong>0.730 km</strong> (0.445–1.015)</td>
+                <td class="num">14.98 km/s (14.5–15.4)</td>
+                <td class="num"><strong>114.0</strong> (100.5–127.5)</td>
+                <td>42.9× larger diameter and 19.0× more sightings than watchlist baseline.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Appendix Table 4 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Table A4. Top 10 Baseline Features Driving Sentry Watchlist Predictions (Question 5)</h2>
+            <p class="card-desc">Gradient Boosting normalized feature importance paired with standardized Logistic Regression directional coefficients.</p>
+          </div>
+          <span class="card-tag tag-pred">Predictive · Q5</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Feature Name</th>
+                <th class="num">Importance (%)</th>
+                <th class="num">Cumulative (%)</th>
+                <th class="num">LR Coef</th>
+                <th>Effect on Sentry Risk</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><strong>Minimum Distance to Earth (log10 MOID)</strong></td><td class="num"><strong>42.46%</strong></td><td class="num">42.5%</td><td class="num">-1.701</td><td>↓ Larger distance lowers risk (tight Earth proximity drives risk)</td></tr>
+              <tr><td>2</td><td><strong>Orbit Inclination (Tilt, deg)</strong></td><td class="num">8.67%</td><td class="num">51.1%</td><td class="num">-0.367</td><td>↓ Higher orbital tilt lowers risk</td></tr>
+              <tr><td>3</td><td><strong>Estimated Diameter (log1p km)</strong></td><td class="num">7.78%</td><td class="num">58.9%</td><td class="num">+0.726</td><td>Captures non-linear size thresholds in tree splits</td></tr>
+              <tr><td>4</td><td><strong>Observation Epoch (Recency)</strong></td><td class="num">7.73%</td><td class="num">66.6%</td><td class="num">-0.509</td><td>↓ Later observation epoch lowers risk</td></tr>
+              <tr><td>5</td><td><strong>Asteroid Magnitude (Brightness)</strong></td><td class="num">7.33%</td><td class="num">74.0%</td><td class="num">+0.320</td><td>↑ Fainter magnitude (smaller object) increases tracking uncertainty</td></tr>
+              <tr><td>6</td><td>Orbital Span (Aphelion − Perihelion)</td><td class="num">3.84%</td><td class="num">77.8%</td><td class="num">-0.050</td><td>↓ Wider radial span slightly lowers risk</td></tr>
+              <tr><td>7</td><td>Observation Count (log1p Orbital Ref)</td><td class="num">3.33%</td><td class="num">81.1%</td><td class="num">-1.066</td><td>↓ Fewer sightings leave higher trajectory uncertainty</td></tr>
+              <tr><td>8</td><td>Orbit Eccentricity (Oval Shape)</td><td class="num">3.05%</td><td class="num">84.2%</td><td class="num">-0.838</td><td>↓ Adjusts encounter geometry alongside MOID</td></tr>
+              <tr><td>9</td><td>Perihelion Argument (deg)</td><td class="num">2.94%</td><td class="num">87.1%</td><td class="num">+0.065</td><td>↑ Orientation of closest solar approach</td></tr>
+              <tr><td>10</td><td>Mean Anomaly (deg)</td><td class="num">2.84%</td><td class="num">90.0%</td><td class="num">+0.066</td><td>↑ Current orbital phase position</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Appendix Table 5 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Table A5. Prescriptive Radar Capacity Simulation &amp; Full Top 10 Target List (Question 6)</h2>
+            <p class="card-desc">Evaluated on held-out test set (3,127 NEOs) and applied to 14,955 unmonitored catalog objects (1,946 flagged at P ≥ 3%).</p>
+          </div>
+          <span class="card-tag tag-presc">Prescriptive · Q6</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Quarterly Radar Budget</th>
+                <th class="num">Unprioritized Baseline</th>
+                <th class="num">Probability-Only (P)</th>
+                <th class="num">Two-Stage (P ≥ 3%, Rank P × D³)</th>
+                <th class="num">Lift vs. Random</th>
+                <th class="num">Sentry Candidates Caught</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Top 10% (313 slots)</strong></td>
+                <td class="num">10.0%</td>
+                <td class="num">19.3%</td>
+                <td class="num"><strong>87.3%</strong></td>
+                <td class="num">8.7×</td>
+                <td class="num">63 / 136 (46.3%)</td>
+              </tr>
+              <tr>
+                <td><strong>Top 15% (470 slots)</strong></td>
+                <td class="num">15.0%</td>
+                <td class="num">78.6%</td>
+                <td class="num"><strong>87.4%</strong></td>
+                <td class="num">5.8×</td>
+                <td class="num">96 / 136 (70.6%)</td>
+              </tr>
+              <tr>
+                <td><strong>Top 20% (626 slots)</strong></td>
+                <td class="num">20.0%</td>
+                <td class="num">88.1%</td>
+                <td class="num"><strong>87.4%</strong></td>
+                <td class="num">4.4×</td>
+                <td class="num"><strong>126 / 136 (92.6%)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size:0.95rem; margin-top:1.25rem; color:var(--navy-dark);">Stated Operational &amp; Modeling Assumptions</h3>
+        <ul class="assumptions-list">
+          <li><strong>Kinetic Energy Proxy (Diameter³):</strong> Assumes spherical geometry and uniform bulk density across NEOs, making object volume (∝ D³) proportional to potential kinetic impact energy.</li>
+          <li><strong>Equal Radar Slot Cost &amp; Follow-Up Success:</strong> Assumes each scheduled quarterly radar observation consumes comparable telescope time and successfully constrains orbital trajectory uncertainty.</li>
+          <li><strong>Standard Albedo &amp; Visibility Constraints:</strong> Estimated diameters derived from <code>Asteroid Magnitude</code> assume a standard geometric albedo (<em>p<sub>v</sub></em> = 0.14); real-world scheduling remains subject to solar elongation and Earth-distance visibility windows.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  NASA Near-Earth Object (NEO) Risk &amp; Radar Triage Decision-Support Dashboard · Built with Plotly.js · Static Standalone HTML (No Login Required)
+</footer>
+
+<script>
+  // --- Embedded Verified Project Datasets ---
+  const orbitData = [
+    { family: "Apollo", total: 8452, sentry: 567, rate: 6.71, share: 83.5 },
+    { family: "Aten", total: 1135, sentry: 67, rate: 5.90, share: 9.9 },
+    { family: "Amor", total: 6031, sentry: 43, rate: 0.71, share: 6.3 },
+    { family: "Apohele", total: 16, sentry: 2, rate: 12.50, share: 0.3 }
+  ];
+
+  const decadeData = [
+    { decade: "2010s", count: 51, pct: 7.5 },
+    { decade: "2020s", count: 143, pct: 21.1 },
+    { decade: "2030s", count: 190, pct: 28.0 },
+    { decade: "2040s", count: 237, pct: 34.9 },
+    { decade: "2050s", count: 286, pct: 42.1 },
+    { decade: "2060s", count: 333, pct: 49.0 },
+    { decade: "2070s", count: 386, pct: 56.8 },
+    { decade: "2080s", count: 411, pct: 60.5 },
+    { decade: "2090s", count: 420, pct: 61.9 },
+    { decade: "2100s", count: 421, pct: 62.0 },
+    { decade: "2110s", count: 324, pct: 47.7 }
+  ];
+
+  const featureData = [
+    { name: "Min. Distance to Earth (MOID)", imp: 42.46, dir: "↓ risk" },
+    { name: "Orbit Inclination (Tilt)", imp: 8.67, dir: "↓ risk" },
+    { name: "Estimated Diameter (km)", imp: 7.78, dir: "↑ size split" },
+    { name: "Observation Epoch (Recency)", imp: 7.73, dir: "↓ risk" },
+    { name: "Asteroid Magnitude (Brightness)", imp: 7.33, dir: "↑ risk" },
+    { name: "Orbital Span (AU)", imp: 3.84, dir: "↓ risk" },
+    { name: "Observation Count (Orbital Ref)", imp: 3.33, dir: "↓ risk" },
+    { name: "Orbit Eccentricity", imp: 3.05, dir: "↓ risk" }
+  ];
+
+  // Top flagged unmonitored NEOs across Apollo, Amor, and Apohele for interactive filtering
+  const unmonitoredTargets = [
+    { name: "1685 Toro", orbit: "Apollo", diam: 5.064, moid: 0.0504, prob: 7.1, score: 9.167 },
+    { name: "1981 Midas", orbit: "Apollo", diam: 3.239, moid: 0.0036, prob: 4.8, score: 1.645 },
+    { name: "4179 Toutatis", orbit: "Apollo", diam: 3.094, moid: 0.0061, prob: 3.5, score: 1.022 },
+    { name: "(2008 CB48)", orbit: "Amor", diam: 1.363, moid: 0.2856, prob: 38.6, score: 0.976 },
+    { name: "(2002 LB65)", orbit: "Amor", diam: 1.907, moid: 0.3909, prob: 9.9, score: 0.688 },
+    { name: "1862 Apollo", orbit: "Apollo", diam: 1.997, moid: 0.0256, prob: 4.9, score: 0.390 },
+    { name: "(2010 GC70)", orbit: "Amor", diam: 1.481, moid: 0.3927, prob: 7.5, score: 0.243 },
+    { name: "(2014 MX67)", orbit: "Amor", diam: 1.764, moid: 0.2570, prob: 3.4, score: 0.185 },
+    { name: "(2016 NF56)", orbit: "Apollo", diam: 0.978, moid: 0.0332, prob: 18.0, score: 0.169 },
+    { name: "(2016 RR20)", orbit: "Apollo", diam: 0.978, moid: 0.2040, prob: 14.4, score: 0.135 },
+    { name: "(2014 MC68)", orbit: "Apollo", diam: 0.490, moid: 0.0177, prob: 42.0, score: 0.050 },
+    { name: "(2007 EB26)", orbit: "Apohele", diam: 0.427, moid: 0.1132, prob: 17.2, score: 0.013 }
+  ];
+
+  const capacityStats = {
+    "10": { slots: 313, hazard: "87.3%", lift: "8.7×", caught: "63/136 (46.3%)" },
+    "15": { slots: 470, hazard: "87.4%", lift: "5.8×", caught: "96/136 (70.6%)" },
+    "20": { slots: 626, hazard: "87.4%", lift: "4.4×", caught: "126/136 (92.6%)" }
+  };
+
+  const plotlyConfig = { responsive: true, displayModeBar: false };
+
+  function switchPage(page) {
+    document.querySelectorAll(".page-section").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById("page-" + page).classList.add("active");
+    document.getElementById("btn-" + page).classList.add("active");
+
+    if (page === "dashboard") {
+      ["chart-q1", "chart-q2", "chart-q5", "chart-q6"].forEach(id => {
+        Plotly.Plots.resize(document.getElementById(id));
+      });
+    }
+  }
+
+  function resetFilters() {
+    document.getElementById("orbitFilter").value = "ALL";
+    document.getElementById("capacityFilter").value = "10";
+    document.getElementById("riskSlider").value = "3";
+    updateDashboard();
+  }
+
+  function updateDashboard() {
+    const selectedOrbit = document.getElementById("orbitFilter").value;
+    const selectedCap = document.getElementById("capacityFilter").value;
+    const minRisk = parseFloat(document.getElementById("riskSlider").value);
+
+    document.getElementById("riskLabel").textContent = `≥ ${minRisk.toFixed(1)}%`;
+
+    // 1. Update KPI 1 (Orbit Scope)
+    if (selectedOrbit === "ALL") {
+      document.getElementById("kpi1-title").textContent = "Cataloged NEOs (All Families)";
+      document.getElementById("kpi1-val").textContent = "15,634";
+      document.getElementById("kpi1-sub").textContent = "679 Sentry-monitored (4.34%) | 14,955 unmonitored";
+    } else {
+      const row = orbitData.find(d => d.family === selectedOrbit);
+      const unmon = row.total - row.sentry;
+      document.getElementById("kpi1-title").textContent = `${selectedOrbit} Orbit Family`;
+      document.getElementById("kpi1-val").textContent = row.total.toLocaleString();
+      document.getElementById("kpi1-sub").textContent = `${row.sentry} Sentry (${row.rate.toFixed(2)}%) | ${unmon.toLocaleString()} unmonitored`;
+    }
+
+    // 2. Update KPI 4 & Policy Callout (Capacity Scenario)
+    const capInfo = capacityStats[selectedCap];
+    document.getElementById("kpi4-title").textContent = `Expected Hazard Captured (Top ${selectedCap}%)`;
+    document.getElementById("kpi4-val").textContent = capInfo.hazard;
+    document.getElementById("kpi4-sub").textContent = `${capInfo.lift} lift vs. random queue (${capInfo.caught} caught)`;
+
+    // 3. Filter Target List
+    const filteredTargets = unmonitoredTargets
+      .filter(t => (selectedOrbit === "ALL" || t.orbit === selectedOrbit) && t.prob >= minRisk)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8);
+
+    const topNames = filteredTargets.slice(0, 3).map(t => `<strong>${t.name}</strong>`).join(", ") || "none matching current filter";
+    document.getElementById("policyCallout").innerHTML = `
+      <strong>Recommended Policy (Top ${selectedCap}% Radar Budget — ${capInfo.slots} Slots):</strong><br />
+      Filtering for <strong>Pred. Risk ≥ ${minRisk}%</strong> and ranking by <strong>Risk × Diameter³</strong> captures <strong>${capInfo.hazard}</strong> of cumulative kinetic impact hazard (${capInfo.lift} better than random scheduling), led by ${topNames}.
+    `;
+
+    // Render Target Table
+    const tbody = document.getElementById("targetTableBody");
+    tbody.innerHTML = "";
+    if (filteredTargets.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748B; padding:1rem;">No unmonitored candidates match the selected Orbit Class and Risk Gate. Lower the Risk Gate or choose All Orbit Families.</td></tr>`;
+    } else {
+      filteredTargets.forEach((t, idx) => {
+        const badgeClass = idx < 3 ? "rank-badge top3" : "rank-badge";
+        tbody.innerHTML += `
+          <tr>
+            <td><span class="${badgeClass}">${idx + 1}</span></td>
+            <td><strong>${t.name}</strong></td>
+            <td>${t.orbit}</td>
+            <td class="num">${t.diam.toFixed(3)}</td>
+            <td class="num">${t.moid.toFixed(4)}</td>
+            <td class="num">${t.prob.toFixed(1)}%</td>
+            <td class="num"><strong>${t.score.toFixed(3)}</strong></td>
+          </tr>
+        `;
+      });
+    }
+
+    document.getElementById("target-table-desc").textContent =
+      `Top priority unmonitored targets (${selectedOrbit === "ALL" ? "All Orbit Classes" : selectedOrbit}, Pred. Risk ≥ ${minRisk}%).`;
+
+    // Re-render dynamic charts
+    renderChartQ1(selectedOrbit);
+    renderChartQ6(filteredTargets);
+  }
+
+  function renderChartQ1(selectedOrbit) {
+    const colors = orbitData.map(d => {
+      if (selectedOrbit !== "ALL") {
+        return d.family === selectedOrbit ? "#B91C1C" : "#CBD5E1";
+      }
+      return (d.family === "Apollo" || d.family === "Aten") ? "#1E3A8A" : "#64748B";
+    });
+
+    const trace = {
+      x: orbitData.map(d => d.family),
+      y: orbitData.map(d => d.rate),
+      type: "bar",
+      marker: { color: colors },
+      text: orbitData.map(d => `${d.rate.toFixed(2)}%<br>(n=${d.sentry})`),
+      textposition: "outside",
+      cliponaxis: false,
+      hovertemplate: "<b>%{x}</b><br>Watchlist Rate: %{y:.2f}%<br>Sentry Objects: %{customdata[0]} / %{customdata[1]}<extra></extra>",
+      customdata: orbitData.map(d => [d.sentry, d.total])
+    };
+
+    const layout = {
+      margin: { t: 28, r: 20, b: 42, l: 52 },
+      yaxis: { title: "Sentry Share (%)", range: [0, 15.5], gridcolor: "#E2E8F0", zeroline: false },
+      xaxis: { title: "Orbit Family" },
+      plot_bgcolor: "#FFFFFF",
+      paper_bgcolor: "#FFFFFF",
+      font: { family: "inherit", size: 12, color: "#1E293B" }
+    };
+
+    Plotly.newPlot("chart-q1", [trace], layout, plotlyConfig);
+  }
+
+  function renderChartQ2() {
+    const colors = decadeData.map(d => d.decade === "2100s" ? "#B91C1C" : "#1E3A8A");
+
+    const trace = {
+      x: decadeData.map(d => d.decade),
+      y: decadeData.map(d => d.count),
+      type: "bar",
+      marker: { color: colors },
+      text: decadeData.map(d => `${d.count}`),
+      textposition: "outside",
+      cliponaxis: false,
+      hovertemplate: "<b>%{x}</b><br>Active Sentry Objects: %{y}<br>Watchlist Share: %{customdata}%<extra></extra>",
+      customdata: decadeData.map(d => d.pct)
+    };
+
+    const layout = {
+      margin: { t: 28, r: 16, b: 42, l: 52 },
+      yaxis: { title: "Active Objects", range: [0, 495], gridcolor: "#E2E8F0", zeroline: false },
+      xaxis: { title: "Decade" },
+      plot_bgcolor: "#FFFFFF",
+      paper_bgcolor: "#FFFFFF",
+      font: { family: "inherit", size: 12, color: "#1E293B" }
+    };
+
+    Plotly.newPlot("chart-q2", [trace], layout, plotlyConfig);
+  }
+
+  function renderChartQ5() {
+    const rev = [...featureData].reverse();
+    const colors = rev.map(d => d.imp >= 10 ? "#B91C1C" : "#1E3A8A");
+
+    const trace = {
+      y: rev.map(d => d.name),
+      x: rev.map(d => d.imp),
+      type: "bar",
+      orientation: "h",
+      marker: { color: colors },
+      text: rev.map(d => `${d.imp.toFixed(1)}% (${d.dir})`),
+      textposition: "outside",
+      cliponaxis: false,
+      hovertemplate: "<b>%{y}</b><br>Importance: %{x:.2f}%<extra></extra>"
+    };
+
+    const layout = {
+      margin: { t: 18, r: 95, b: 42, l: 195 },
+      xaxis: { title: "Model Decision Power (%)", range: [0, 56], gridcolor: "#E2E8F0", zeroline: false },
+      yaxis: { automargin: true },
+      plot_bgcolor: "#FFFFFF",
+      paper_bgcolor: "#FFFFFF",
+      font: { family: "inherit", size: 11.5, color: "#1E293B" }
+    };
+
+    Plotly.newPlot("chart-q5", [trace], layout, plotlyConfig);
+  }
+
+  function renderChartQ6(filteredTargets) {
+    const rev = [...filteredTargets].reverse();
+    const colors = rev.map(d => d.score >= 1.0 ? "#B91C1C" : "#1E3A8A");
+
+    const trace = {
+      y: rev.map(d => d.name),
+      x: rev.map(d => d.score),
+      type: "bar",
+      orientation: "h",
+      marker: { color: colors },
+      text: rev.map(d => `${d.score.toFixed(2)} (${d.diam.toFixed(1)} km | ${d.prob.toFixed(1)}%)`),
+      textposition: "outside",
+      cliponaxis: false,
+      hovertemplate: "<b>%{y}</b><br>Priority Score: %{x:.3f}<br>Diameter: %{customdata[0]} km | Pred. Risk: %{customdata[1]}%<extra></extra>",
+      customdata: rev.map(d => [d.diam.toFixed(3), d.prob.toFixed(1)])
+    };
+
+    const maxScore = rev.length > 0 ? Math.max(...rev.map(d => d.score)) : 1;
+    const layout = {
+      margin: { t: 18, r: 135, b: 42, l: 105 },
+      xaxis: { title: "Priority Score (Risk × Diameter³)", range: [0, maxScore * 1.42], gridcolor: "#E2E8F0", zeroline: false },
+      yaxis: { automargin: true },
+      plot_bgcolor: "#FFFFFF",
+      paper_bgcolor: "#FFFFFF",
+      font: { family: "inherit", size: 11.5, color: "#1E293B" }
+    };
+
+    Plotly.newPlot("chart-q6", [trace], layout, plotlyConfig);
+  }
+
+  // Initial render on page load
+  window.addEventListener("DOMContentLoaded", () => {
+    renderChartQ2();
+    renderChartQ5();
+    updateDashboard();
+  });
+</script>
+
+</body>
+</html>
